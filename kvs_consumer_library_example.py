@@ -25,8 +25,13 @@ logging.basicConfig(format="[%(name)s.%(funcName)s():%(lineno)d] - [%(levelname)
                     level=logging.INFO)
 
 # Update the desired region and KVS stream name.
-REGION='[ENTER_REGION]'
-KVS_STREAM01_NAME = '[ENTER_KVS_STREAM_NAME]'   # Stream must be in specified region
+# Fetch AWS credentials
+assert os.environ.get("AWS_ACCESS_KEY_ID") and os.environ.get("AWS_SECRET_ACCESS_KEY"), "Missing AWS credentials"
+assert os.environ.get("AWS_DEFAULT_REGION"), "Missing AWS region"
+assert os.environ.get("AWS_STREAM_NAME"), "Missing AWS stream name"
+
+REGION=os.environ.get("AWS_DEFAULT_REGION")
+KVS_STREAM01_NAME = os.environ.get("AWS_STREAM_NAME")   # Stream must be in specified region
 
 
 class KvsPythonConsumerExample:
@@ -95,7 +100,7 @@ class KvsPythonConsumerExample:
         # Can create another instance of KvsConsumerLibrary on a different media stream or continue on to other application logic. 
 
         # Here can hold the process up by waiting for the KvsConsumerLibrary thread to finish (may never finish for live streaming fragments)
-        #my_stream01_consumer.join()
+        my_stream01_consumer.join()
 
         # Or 
     
@@ -220,17 +225,17 @@ class KvsPythonConsumerExample:
             # Alternatively, these could be sent to Amazon S3 and used to create a timelapse set of images or 
             # further processed into timed thumbnails for the KVS media stream.
             one_in_frames_ratio = 5
-            save_dir = 'ENTER_DIRECTORY_PATH_TO_SAVE_JPEG_FRAMES'
+            save_dir = './jpeg_frames'
             jpg_file_base_name = self.last_good_fragment_tags['AWS_KINESISVIDEO_FRAGMENT_NUMBER']
             jpg_file_base_path = os.path.join(save_dir, jpg_file_base_name)
             
             # Uncomment below to enable this function - will take a significant amount of disk space if left running unchecked:
-            #log.info('')
-            #log.info(f'####### Saving 1 in {one_in_frames_ratio} Frames from fragment as JPEG to base path: {jpg_file_base_path}')
-            #jpeg_paths = self.kvs_fragment_processor.save_frames_as_jpeg(fragment_bytes, one_in_frames_ratio, jpg_file_base_path)
-            #for i in range(len(jpeg_paths)):
-            #    jpeg_path = jpeg_paths[i]
-            #    print(f'Saved JPEG-{i} Path: {jpeg_path}')
+            log.info('')
+            log.info(f'####### Saving 1 in {one_in_frames_ratio} Frames from fragment as JPEG to base path: {jpg_file_base_path}')
+            jpeg_paths = self.kvs_fragment_processor.save_frames_as_jpeg(fragment_bytes, one_in_frames_ratio, jpg_file_base_path)
+            for i in range(len(jpeg_paths)):
+               jpeg_path = jpeg_paths[i]
+               print(f'Saved JPEG-{i} Path: {jpeg_path}')
 
             
             ###########################################
